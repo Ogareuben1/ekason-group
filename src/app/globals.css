@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-teal: #0E5E56;
+  --color-brand-green: #63DB00;
+  --color-brand-red: #F24338;
+  --color-brand-grey: #B0B3B2;
+  --color-brand-teal-dark: #09403A;
+  --color-brand-grey-light: #F4F5F5;
+}
+
+:root {
+  --primary: #0E5E56;
+  --accent: #63DB00;
+  --danger: #F24338;
+  --neutral-grey: #B0B3B2;
+}
+
+body {
+  color: #1A1A1A;
+  background-color: #FFFFFF;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+}

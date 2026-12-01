@@ -1,0 +1,66 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum Category {
+  REAL_ESTATE  @map("real-estate")
+  RESORT       @map("resort")
+  PHILANTHROPY @map("philanthropy")
+}
+
+enum ListingType {
+  SALE @map("sale")
+  RENT @map("rent")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String?
+  email     String   @unique
+  password  String
+  role      Role     @default(USER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Product {
+  id            String       @id @default(cuid())
+  title         String
+  description   String
+  category      Category
+  listingType   ListingType?
+  price         Float
+  discountPrice Float?
+  location      String?
+  images        String[]
+  videoUrl      String?
+  rating        Float?
+  impactGoal    String?
+  currentImpact String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+}
+
+model BreakingNews {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  startDate   DateTime
+  endDate     DateTime
+  isActive    Boolean  @default(true)
+  isBreaking  Boolean  @default(false)
+  linkUrl     String?
+  image       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
