@@ -1,7 +1,9 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 import InquiryModal from '../../components/InquiryModal';
+import CheckoutPaymentSection from '../../components/CheckoutPaymentSection';
 import { useStoreData } from '../../lib/useStoreData';
 import { Product, Property } from '../../lib/data';
 import {
@@ -14,11 +16,13 @@ import {
   ShoppingCart,
   X,
   Trash2,
-  CreditCard,
   Loader2,
 } from 'lucide-react';
 
-export default function RealEstatePage() {
+function RealEstateContent() {
+  const searchParams = useSearchParams();
+  const preselectedItemId = searchParams.get('item');
+
   // 1. Live synced data from Admin Portal (localStorage)
   const { products: localProducts, isLoaded: isStorageLoaded } = useStoreData();
 
@@ -32,9 +36,10 @@ export default function RealEstatePage() {
   const [locationFilter, setLocationFilter] = useState('all');
   const [sortBy, setSortBy] = useState('newest');
 
-  // Cart State for online purchases
+  // Cart State for purchases
   const [cart, setCart] = useState<Product[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [handledDeepLink, setHandledDeepLink] = useState(false);
 
   // Fetch remote real-estate products from the backend API if available
   useEffect(() => {
@@ -79,6 +84,26 @@ export default function RealEstatePage() {
 
     return Array.from(map.values());
   }, [apiProducts, localProducts]);
+
+  // Auto-add & open checkout drawer if navigated with ?item=<id> from Homepage
+  useEffect(() => {
+    if (
+      !handledDeepLink &&
+      preselectedItemId &&
+      mergedRealEstateProducts.length > 0
+    ) {
+      const target = mergedRealEstateProducts.find(
+        (p) => p.id === preselectedItemId
+      );
+      if (target) {
+        setCart((prev) =>
+          prev.some((item) => item.id === target.id) ? prev : [...prev, target]
+        );
+        setIsCartOpen(true);
+        setHandledDeepLink(true);
+      }
+    }
+  }, [preselectedItemId, mergedRealEstateProducts, handledDeepLink]);
 
   // Extract unique locations dynamically from merged products
   const uniqueLocations = useMemo(() => {
@@ -128,6 +153,7 @@ export default function RealEstatePage() {
   };
 
   const cartTotal = cart.reduce((sum, item) => sum + item.price, 0);
+  const cartSummary = cart.map((item) => item.title).join(', ');
 
   return (
     <div className="bg-gray-50 flex flex-col">
@@ -287,7 +313,7 @@ export default function RealEstatePage() {
                       className="flex-1 sm:flex-none bg-[#09403A] text-white text-xs px-3.5 py-2 rounded-xl font-bold hover:bg-[#07302B] transition flex items-center justify-center space-x-1"
                     >
                       <ShoppingCart className="w-3.5 h-3.5" />
-                      <span>Buy / Reserve</span>
+                      <span>Buy Now</span>
                     </button>
                   </div>
                 </div>
@@ -303,7 +329,7 @@ export default function RealEstatePage() {
         )}
       </div>
 
-      {/* Shopping Cart Drawer */}
+      {/* Shopping Cart & Checkout Drawer */}
       {isCartOpen && (
         <div className="fixed inset-0 z-50 overflow-hidden bg-black/50 backdrop-blur-sm flex justify-end">
           <div className="w-full max-w-md bg-white h-full shadow-2xl flex flex-col justify-between">
@@ -311,7 +337,7 @@ export default function RealEstatePage() {
             <div className="p-5 bg-[#09403A] text-white flex items-center justify-between">
               <div className="flex items-center space-x-2">
                 <ShoppingCart className="w-5 h-5 text-[#63DB00]" />
-                <h2 className="font-extrabold text-base">Property Cart ({cart.length})</h2>
+                <h2 className="font-extrabold text-base">Property Checkout ({cart.length})</h2>
               </div>
               <button
                 onClick={() => setIsCartOpen(false)}
@@ -321,40 +347,59 @@ export default function RealEstatePage() {
               </button>
             </div>
 
-            {/* Cart Items */}
-            <div className="p-5 flex-1 overflow-y-auto space-y-4">
+            {/* Cart Items & Payment Selector */}
+            <div className="p-5 flex-1 overflow-y-auto space-y-5">
               {cart.length > 0 ? (
-                cart.map((item) => (
-                  <div
-                    key={item.id}
-                    className="flex items-center space-x-4 border border-gray-100 p-3 rounded-xl bg-gray-50"
-                  >
-                    {item.images && item.images.length > 0 ? (
-                      <img
-                        src={item.images[0]}
-                        alt={item.title}
-                        className="w-16 h-16 rounded-lg object-cover shrink-0"
-                      />
-                    ) : (
-                      <div className="w-16 h-16 rounded-lg bg-gray-200 flex items-center justify-center shrink-0">
-                        <Building2 className="w-6 h-6 text-gray-400" />
+                <>
+                  <div className="space-y-3">
+                    {cart.map((item) => (
+                      <div
+                        key={item.id}
+                        className="flex items-center space-x-4 border border-gray-100 p-3 rounded-xl bg-gray-50"
+                      >
+                        {item.images && item.images.length > 0 ? (
+                          <img
+                            src={item.images[0]}
+                            alt={item.title}
+                            className="w-16 h-16 rounded-lg object-cover shrink-0"
+                          />
+                        ) : (
+                          <div className="w-16 h-16 rounded-lg bg-gray-200 flex items-center justify-center shrink-0">
+                            <Building2 className="w-6 h-6 text-gray-400" />
+                          </div>
+                        )}
+                        <div className="flex-1 min-w-0">
+                          <h4 className="font-bold text-xs text-gray-900 truncate">{item.title}</h4>
+                          <p className="text-[11px] text-gray-500">{item.location ?? 'N/A'}</p>
+                          <p className="text-xs font-black text-[#09403A] mt-1">
+                            ₦{item.price.toLocaleString()}
+                          </p>
+                        </div>
+                        <button
+                          onClick={() => removeFromCart(item.id)}
+                          aria-label="Remove item"
+                          className="text-red-500 hover:text-red-700 p-1 rounded-lg"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
                       </div>
-                    )}
-                    <div className="flex-1 min-w-0">
-                      <h4 className="font-bold text-xs text-gray-900 truncate">{item.title}</h4>
-                      <p className="text-[11px] text-gray-500">{item.location ?? 'N/A'}</p>
-                      <p className="text-xs font-black text-[#09403A] mt-1">
-                        ₦{item.price.toLocaleString()}
-                      </p>
-                    </div>
-                    <button
-                      onClick={() => removeFromCart(item.id)}
-                      className="text-red-500 hover:text-red-700 p-1 rounded-lg"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                    ))}
                   </div>
-                ))
+
+                  {/* Total Bar */}
+                  <div className="flex justify-between items-center text-sm font-bold text-gray-900 bg-gray-100 px-4 py-3 rounded-xl">
+                    <span>Total Amount:</span>
+                    <span className="text-[#09403A] text-base font-black">
+                      ₦{cartTotal.toLocaleString()}
+                    </span>
+                  </div>
+
+                  {/* Reusable Checkout Payment Options */}
+                  <CheckoutPaymentSection
+                    totalAmount={cartTotal}
+                    itemSummary={cartSummary}
+                  />
+                </>
               ) : (
                 <div className="text-center py-16 text-gray-400">
                   <ShoppingCart className="w-10 h-10 mx-auto mb-2 opacity-40" />
@@ -362,35 +407,30 @@ export default function RealEstatePage() {
                 </div>
               )}
             </div>
-
-            {/* Cart Summary & Checkout */}
-            {cart.length > 0 && (
-              <div className="p-5 border-t border-gray-200 bg-gray-50 space-y-4">
-                <div className="flex justify-between items-center text-sm font-bold text-gray-900">
-                  <span>Total Amount:</span>
-                  <span className="text-[#09403A] text-base font-black">
-                    ₦{cartTotal.toLocaleString()}
-                  </span>
-                </div>
-
-                <button
-                  onClick={() => alert('Proceeding to Online Payment Gateway Integration...')}
-                  className="w-full bg-[#63DB00] text-[#09403A] font-black py-3.5 rounded-xl shadow-lg hover:brightness-110 transition flex items-center justify-center space-x-2 text-sm"
-                >
-                  <CreditCard className="w-4 h-4" />
-                  <span>Proceed to Payment</span>
-                </button>
-              </div>
-            )}
           </div>
         </div>
       )}
 
       {/* Inquiry Modal */}
       <InquiryModal
-        property={selectedProperty as Property | null}
+        property={selectedProperty}
         onClose={() => setSelectedProperty(null)}
       />
     </div>
+  );
+}
+
+export default function RealEstatePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex flex-col items-center justify-center py-20">
+          <Loader2 className="w-10 h-10 animate-spin text-[#09403A] mb-3" />
+          <p className="text-sm text-gray-500 font-medium">Loading properties...</p>
+        </div>
+      }
+    >
+      <RealEstateContent />
+    </Suspense>
   );
 }

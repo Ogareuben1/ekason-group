@@ -3,14 +3,10 @@
 import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import FoundationSection, { type FoundationItem } from '../components/FoundationSection';
-import InquiryModal from '../components/InquiryModal';
-import BookingModal from '../components/BookingModal';
 import { useStoreData } from '../lib/useStoreData';
 import {
   Product,
   BreakingNews,
-  Property,
-  ResortRoom,
 } from '../lib/data';
 import { ArrowRight, Building2, Hotel, Megaphone, Sparkles, Tag, Loader2 } from 'lucide-react';
 
@@ -31,9 +27,6 @@ function normalizeCategory(category?: string): string {
 }
 
 export default function Home() {
-  const [selectedProperty, setSelectedProperty] = useState<Property | null>(null);
-  const [selectedRoom, setSelectedRoom] = useState<ResortRoom | null>(null);
-
   // 1. Live synced data from Admin Portal (localStorage)
   const { products: localProducts, breakingNews: localNews, isLoaded: isStorageLoaded } = useStoreData();
 
@@ -204,17 +197,14 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Hero Promo Box (Breaking Announcement) */}
+          {/* Hero Announcement Box (Breaking News) */}
           <div className="lg:col-span-5">
             {breakingAnnouncement ? (
               <div className="bg-gradient-to-br from-[#0E5E56] to-[#07302B] border border-white/15 rounded-2xl p-5 shadow-2xl relative overflow-hidden group">
                 <div className="flex justify-between items-center mb-3 relative z-20">
                   <span className="bg-red-600 text-white text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full flex items-center space-x-1 shadow-md animate-pulse">
                     <Megaphone className="w-3.5 h-3.5" />
-                    <span>Breaking Offer</span>
-                  </span>
-                  <span className="text-[11px] font-bold text-[#63DB00] bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-md border border-white/10">
-                    Limited Time Promo
+                    <span>Breaking News</span>
                   </span>
                 </div>
 
@@ -250,10 +240,10 @@ export default function Home() {
                       : 'Ongoing'}
                   </span>
                   <Link
-                    href={breakingAnnouncement.linkUrl || '/real-estate'}
+                    href="/contact"
                     className="bg-[#63DB00] text-[#09403A] text-xs font-black px-4 py-2 rounded-lg hover:brightness-110 transition flex items-center space-x-1"
                   >
-                    <span>Claim Promo</span>
+                    <span>Enquiry</span>
                     <Sparkles className="w-3.5 h-3.5" />
                   </Link>
                 </div>
@@ -329,16 +319,24 @@ export default function Home() {
                   </div>
                 </div>
 
-                <div className="p-5 pt-0 flex items-center justify-between border-t border-gray-100 mt-4">
+                <div className="p-5 pt-3 flex items-center justify-between gap-2 border-t border-gray-100 mt-4">
                   <span className="text-[#09403A] font-black text-base">
                     ₦{property.price?.toLocaleString()}
                   </span>
-                  <button
-                    onClick={() => setSelectedProperty(property as unknown as Property)}
-                    className="bg-[#09403A] text-white text-xs px-4 py-2 rounded-xl font-bold hover:bg-[#07302B] transition"
-                  >
-                    Inquire Now
-                  </button>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <Link
+                      href="/contact"
+                      className="border border-[#09403A] text-[#09403A] text-xs px-3 py-2 rounded-xl font-bold hover:bg-[#09403A]/5 transition"
+                    >
+                      Inquire Now
+                    </Link>
+                    <Link
+                      href={`/real-estate?item=${encodeURIComponent(property.id)}`}
+                      className="bg-[#09403A] text-white text-xs px-3.5 py-2 rounded-xl font-bold hover:bg-[#07302B] transition"
+                    >
+                      Buy Now
+                    </Link>
+                  </div>
                 </div>
               </div>
             ))}
@@ -405,12 +403,12 @@ export default function Home() {
                         ₦{room.price?.toLocaleString()}
                         <span className="text-xs text-gray-400 font-normal">/night</span>
                       </span>
-                      <button
-                        onClick={() => setSelectedRoom(room as unknown as ResortRoom)}
+                      <Link
+                        href={`/resort?item=${encodeURIComponent(room.id)}`}
                         className="bg-[#63DB00] text-[#09403A] font-extrabold text-xs px-4 py-2 rounded-xl hover:brightness-105 shadow transition"
                       >
                         Reserve Now
-                      </button>
+                      </Link>
                     </div>
                   </div>
                 </div>
@@ -428,10 +426,6 @@ export default function Home() {
       <div id="foundation" className="scroll-mt-20">
         <FoundationSection posts={foundationPosts} isLoading={isLoading} />
       </div>
-
-      {/* Modals */}
-      <InquiryModal property={selectedProperty} onClose={() => setSelectedProperty(null)} />
-      <BookingModal room={selectedRoom} onClose={() => setSelectedRoom(null)} />
     </div>
   );
 }

@@ -324,9 +324,9 @@ export const INITIAL_BREAKING_NEWS: BreakingNews[] = [
 export const BREAKING_NEWS = INITIAL_BREAKING_NEWS;
 
 export const FOOTER_CONTACT = {
-  phone: '+234 800 123 4567',
-  email: 'info@ekasongroup.com',
-  address: '123 Victoria Island, Lagos, Nigeria',
+  phone: '(+234) 0806 401 7698, 0807 882 5193',
+  email: 'info@ekasonhomes.com',
+  address: 'Suite 25, Jinifa Plaza, Samuel Ademulegun Street, Central Business District, Abuja, Nigeria.',
   socials: {
     facebook: 'https://facebook.com',
     instagram: 'https://instagram.com',

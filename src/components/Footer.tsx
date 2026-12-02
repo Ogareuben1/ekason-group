@@ -18,7 +18,6 @@ export default function Footer() {
                 width={36}
                 height={36}
                 className="h-9 w-9 rounded-full object-cover"
-                style={{ width: "36px", height: "36px" }}
               />
               <span className="text-xl font-black uppercase text-white">
                 Ekason Group
@@ -36,17 +35,17 @@ export default function Footer() {
             </h4>
             <ul className="space-y-2 text-xs">
               <li>
-                <Link href="/#real-estate" className="transition hover:text-white">
+                <Link href="/real-estate" className="transition hover:text-white">
                   Real Estate
                 </Link>
               </li>
               <li>
-                <Link href="/#resort" className="transition hover:text-white">
+                <Link href="/resort" className="transition hover:text-white">
                   Resort &amp; Lounge
                 </Link>
               </li>
               <li>
-                <Link href="/#foundation" className="transition hover:text-white">
+                <Link href="/foundation" className="transition hover:text-white">
                   Ekason Foundation
                 </Link>
               </li>
@@ -58,11 +57,6 @@ export default function Footer() {
               <li>
                 <Link href="/contact" className="transition hover:text-white">
                   Contact Us
-                </Link>
-              </li>
-              <li>
-                <Link href="/admin" className="transition hover:text-white">
-                  Admin Portal
                 </Link>
               </li>
             </ul>

@@ -13,51 +13,54 @@ export default function Navbar() {
   // Helper function to check if a route is active
   const isActive = (path: string) => pathname === path;
 
+  // Show Admin Portal access only on /giovanni (and nested /giovanni/* routes)
+  const showGiovanniAdminLink =
+    pathname === '/giovanni' || pathname?.startsWith('/giovanni/');
+
   const navLinks = [
     {
       name: 'Real Estate',
       href: '/real-estate',
       icon: Building,
-      iconColor: 'text-[#09403A]'
+      iconColor: 'text-[#09403A]',
     },
     {
       name: 'Resort & Lounge',
       href: '/resort',
       icon: Home,
-      iconColor: 'text-[#63DB00]'
+      iconColor: 'text-[#63DB00]',
     },
     {
       name: 'Foundation',
       href: '/foundation',
       icon: Heart,
-      iconColor: 'text-red-500'
+      iconColor: 'text-red-500',
     },
     {
       name: 'About Us',
       href: '/about',
       icon: Info,
-      iconColor: 'text-gray-500'
+      iconColor: 'text-gray-500',
     },
     {
       name: 'Contact Us',
       href: '/contact',
       icon: Phone,
-      iconColor: 'text-gray-500'
-    }
+      iconColor: 'text-gray-500',
+    },
   ];
 
   return (
     <header className="sticky top-0 z-50 bg-white shadow-md border-b border-gray-100">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-20">
-          
           {/* Logo Section */}
           <Link href="/" className="flex items-center space-x-3 group">
             <div className="relative w-11 h-11 rounded-xl overflow-hidden border border-gray-200 shadow-sm bg-white p-0.5 group-hover:scale-105 transition-transform">
-              <Image 
+              <Image
                 src="/Ekason-logo.PNG"
-                alt="Ekason Group Logo" 
-                fill 
+                alt="Ekason Group Logo"
+                fill
                 sizes="(max-width: 768px) 100vw, 44px"
                 className="object-contain"
                 priority
@@ -88,35 +91,50 @@ export default function Navbar() {
                       : 'text-gray-700 hover:text-[#09403A] hover:bg-gray-50'
                   }`}
                 >
-                  <Icon className={`w-4 h-4 ${active ? 'text-[#63DB00]' : link.iconColor}`} />
+                  <Icon
+                    className={`w-4 h-4 ${
+                      active ? 'text-[#63DB00]' : link.iconColor
+                    }`}
+                  />
                   <span>{link.name}</span>
                 </Link>
               );
             })}
           </nav>
 
-          {/* Right Action Button (Admin Portal) */}
-          <div className="hidden md:flex items-center space-x-4">
-            <Link
-              href="/admin"
-              className={`px-4 py-2 rounded-xl text-sm font-bold transition shadow flex items-center space-x-1.5 ${
-                isActive('/admin')
-                  ? 'bg-[#63DB00] text-[#09403A] ring-2 ring-[#09403A]'
-                  : 'bg-[#09403A] text-white hover:bg-[#07302B]'
-              }`}
-            >
-              <Shield className={`w-4 h-4 ${isActive('/admin') ? 'text-[#09403A]' : 'text-[#63DB00]'}`} />
-              <span>Admin Portal</span>
-            </Link>
-          </div>
+          {/* Right Action Button (Visible only on /giovanni) */}
+          {showGiovanniAdminLink && (
+            <div className="hidden md:flex items-center space-x-4">
+              <Link
+                href="/giovanni"
+                className={`px-4 py-2 rounded-xl text-sm font-bold transition shadow flex items-center space-x-1.5 ${
+                  isActive('/giovanni')
+                    ? 'bg-[#63DB00] text-[#09403A] ring-2 ring-[#09403A]'
+                    : 'bg-[#09403A] text-white hover:bg-[#07302B]'
+                }`}
+              >
+                <Shield
+                  className={`w-4 h-4 ${
+                    isActive('/giovanni') ? 'text-[#09403A]' : 'text-[#63DB00]'
+                  }`}
+                />
+                <span>Admin Portal</span>
+              </Link>
+            </div>
+          )}
 
           {/* Mobile Menu Toggle */}
           <button
+            type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="md:hidden text-gray-700 focus:outline-none p-2 rounded-lg hover:bg-gray-100"
             aria-label="Toggle menu"
           >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            {mobileMenuOpen ? (
+              <X className="w-6 h-6" />
+            ) : (
+              <Menu className="w-6 h-6" />
+            )}
           </button>
         </div>
       </div>
@@ -138,25 +156,31 @@ export default function Navbar() {
                     : 'text-gray-700 hover:bg-gray-50'
                 }`}
               >
-                <Icon className={`w-4 h-4 ${active ? 'text-[#63DB00]' : link.iconColor}`} />
+                <Icon
+                  className={`w-4 h-4 ${
+                    active ? 'text-[#63DB00]' : link.iconColor
+                  }`}
+                />
                 <span>{link.name}</span>
               </Link>
             );
           })}
 
-          {/* Mobile Admin Link */}
-          <Link
-            href="/admin"
-            onClick={() => setMobileMenuOpen(false)}
-            className={`flex items-center space-x-2.5 px-3 py-2.5 rounded-xl text-sm font-bold transition ${
-              isActive('/admin')
-                ? 'bg-[#63DB00] text-[#09403A]'
-                : 'bg-[#09403A]/10 text-[#09403A]'
-            }`}
-          >
-            <Shield className="w-4 h-4 text-[#63DB00]" />
-            <span>Admin Portal</span>
-          </Link>
+          {/* Mobile Admin Link (Visible only on /giovanni) */}
+          {showGiovanniAdminLink && (
+            <Link
+              href="/giovanni"
+              onClick={() => setMobileMenuOpen(false)}
+              className={`flex items-center space-x-2.5 px-3 py-2.5 rounded-xl text-sm font-bold transition ${
+                isActive('/giovanni')
+                  ? 'bg-[#63DB00] text-[#09403A]'
+                  : 'bg-[#09403A]/10 text-[#09403A]'
+              }`}
+            >
+              <Shield className="w-4 h-4 text-[#63DB00]" />
+              <span>Admin Portal</span>
+            </Link>
+          )}
         </div>
       )}
     </header>

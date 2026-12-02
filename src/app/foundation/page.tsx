@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
+import CheckoutPaymentSection from '../../components/CheckoutPaymentSection';
 import { useStoreData } from '../../lib/useStoreData';
 import { Product } from '../../lib/data';
 import {
@@ -9,11 +10,6 @@ import {
   GraduationCap,
   Users,
   CheckCircle2,
-  CreditCard,
-  Building,
-  PhoneCall,
-  Copy,
-  Check,
   X,
   Image as ImageIcon,
   Loader2,
@@ -32,8 +28,6 @@ export default function FoundationPage() {
   const [selectedInitiative, setSelectedInitiative] = useState<string | null>(null);
   const [donationAmount, setDonationAmount] = useState<number>(25000);
   const [customAmount, setCustomAmount] = useState<string>('');
-  const [paymentMethod, setPaymentMethod] = useState<'card' | 'transfer' | 'contact'>('card');
-  const [copied, setCopied] = useState(false);
 
   /**
    * Fetch remote philanthropy/foundation initiatives from backend API if available.
@@ -139,13 +133,8 @@ export default function FoundationPage() {
     },
   ];
 
-  const handleCopyAccount = (text: string) => {
-    navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
   const finalDonationValue = customAmount ? parseFloat(customAmount) || 0 : donationAmount;
+  const donationLabel = selectedInitiative || 'General Community Fund';
 
   return (
     <div className="bg-gray-50 flex flex-col">
@@ -162,6 +151,7 @@ export default function FoundationPage() {
           </p>
 
           <button
+            type="button"
             onClick={() => {
               setSelectedInitiative('General Foundation Fund');
               setIsDonateOpen(true);
@@ -217,7 +207,7 @@ export default function FoundationPage() {
                     <h3 className="font-bold text-xl text-gray-900 mb-2">{item.title}</h3>
                     <p className="text-gray-600 text-xs leading-relaxed mb-4">{item.description}</p>
                     <p className="text-[11px] text-gray-600 italic bg-emerald-50/60 p-2.5 rounded-lg border border-emerald-100">
-                      "{item.caption}"
+                      &ldquo;{item.caption}&rdquo;
                     </p>
                   </div>
                 </div>
@@ -229,6 +219,7 @@ export default function FoundationPage() {
                   </div>
 
                   <button
+                    type="button"
                     onClick={() => {
                       setSelectedInitiative(item.title);
                       setIsDonateOpen(true);
@@ -293,6 +284,7 @@ export default function FoundationPage() {
                     </span>
 
                     <button
+                      type="button"
                       onClick={() => {
                         setSelectedInitiative(project.title);
                         setIsDonateOpen(true);
@@ -339,7 +331,7 @@ export default function FoundationPage() {
         </div>
       </div>
 
-      {/* Donation Modal with Payment Gateways */}
+      {/* Donation Modal with Shared CheckoutPaymentSection */}
       {isDonateOpen && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-gray-100">
@@ -347,19 +339,19 @@ export default function FoundationPage() {
             <div className="bg-[#09403A] text-white p-5 flex justify-between items-center">
               <div>
                 <h3 className="font-extrabold text-base">Make a Foundation Donation</h3>
-                <p className="text-xs text-gray-300">
-                  {selectedInitiative || 'General Community Fund'}
-                </p>
+                <p className="text-xs text-gray-300">{donationLabel}</p>
               </div>
               <button
+                type="button"
                 onClick={() => setIsDonateOpen(false)}
+                aria-label="Close donation modal"
                 className="p-1 rounded-lg hover:bg-white/10 text-gray-300 hover:text-white transition"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="p-6 space-y-6">
+            <div className="p-6 space-y-5">
               {/* Preset Donation Amounts */}
               <div>
                 <label className="block text-xs font-bold text-gray-700 mb-2">
@@ -368,6 +360,7 @@ export default function FoundationPage() {
                 <div className="grid grid-cols-3 gap-2 mb-3">
                   {[10000, 25000, 50000].map((amt) => (
                     <button
+                      type="button"
                       key={amt}
                       onClick={() => {
                         setDonationAmount(amt);
@@ -401,103 +394,12 @@ export default function FoundationPage() {
                 </span>
               </div>
 
-              {/* Payment Method Tabs */}
-              <div>
-                <label className="block text-xs font-bold text-gray-700 mb-2">
-                  Select Payment Method:
-                </label>
-                <div className="grid grid-cols-3 gap-2">
-                  <button
-                    onClick={() => setPaymentMethod('card')}
-                    className={`py-2 px-2 rounded-xl text-xs font-bold border transition flex flex-col items-center justify-center space-y-1 ${
-                      paymentMethod === 'card'
-                        ? 'bg-[#09403A] text-white border-[#09403A]'
-                        : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
-                    }`}
-                  >
-                    <CreditCard className="w-4 h-4" />
-                    <span>Paystack Card</span>
-                  </button>
-
-                  <button
-                    onClick={() => setPaymentMethod('transfer')}
-                    className={`py-2 px-2 rounded-xl text-xs font-bold border transition flex flex-col items-center justify-center space-y-1 ${
-                      paymentMethod === 'transfer'
-                        ? 'bg-[#09403A] text-white border-[#09403A]'
-                        : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
-                    }`}
-                  >
-                    <Building className="w-4 h-4" />
-                    <span>Bank Transfer</span>
-                  </button>
-
-                  <button
-                    onClick={() => setPaymentMethod('contact')}
-                    className={`py-2 px-2 rounded-xl text-xs font-bold border transition flex flex-col items-center justify-center space-y-1 ${
-                      paymentMethod === 'contact'
-                        ? 'bg-[#09403A] text-white border-[#09403A]'
-                        : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
-                    }`}
-                  >
-                    <PhoneCall className="w-4 h-4" />
-                    <span>Direct Wire</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* CARD METHOD */}
-              {paymentMethod === 'card' && (
-                <button
-                  onClick={() =>
-                    alert(`Redirecting to Paystack Gateway for ₦${finalDonationValue.toLocaleString()}...`)
-                  }
-                  className="w-full bg-[#63DB00] text-[#09403A] font-black py-3.5 rounded-xl shadow-lg hover:brightness-110 transition flex items-center justify-center space-x-2 text-sm"
-                >
-                  <Heart className="w-4 h-4 fill-current" />
-                  <span>Donate ₦{finalDonationValue.toLocaleString()} via Paystack</span>
-                </button>
-              )}
-
-              {/* TRANSFER METHOD */}
-              {paymentMethod === 'transfer' && (
-                <div className="space-y-3 bg-gray-50 p-4 rounded-xl border border-gray-200 text-xs">
-                  <div className="flex justify-between items-center py-1 border-b border-gray-200">
-                    <span className="text-gray-500">Bank:</span>
-                    <span className="font-bold text-gray-900">First Bank of Nigeria</span>
-                  </div>
-                  <div className="flex justify-between items-center py-1 border-b border-gray-200">
-                    <span className="text-gray-500">Account Name:</span>
-                    <span className="font-bold text-gray-900">Ekason Empowerment Foundation</span>
-                  </div>
-                  <div className="flex justify-between items-center py-1">
-                    <span className="text-gray-500">Account Number:</span>
-                    <div className="flex items-center space-x-2">
-                      <span className="font-black text-[#09403A] text-sm">2039876543</span>
-                      <button
-                        onClick={() => handleCopyAccount('2039876543')}
-                        className="p-1 bg-white rounded border border-gray-200 hover:bg-gray-100"
-                      >
-                        {copied ? (
-                          <Check className="w-3.5 h-3.5 text-green-600" />
-                        ) : (
-                          <Copy className="w-3.5 h-3.5" />
-                        )}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* DIRECT CONTACT METHOD */}
-              {paymentMethod === 'contact' && (
-                <div className="bg-gray-50 p-4 rounded-xl border border-gray-200 space-y-2 text-xs">
-                  <p className="text-gray-600">
-                    For corporate grants, equipment donations, or wire transfers:
-                  </p>
-                  <p className="font-extrabold text-[#09403A]">foundation@ekasongroup.com</p>
-                  <p className="font-bold text-gray-800">+234 800 352 7667</p>
-                </div>
-              )}
+              {/* Shared Payment Flow with Foundation Donation Receipt Labeling */}
+              <CheckoutPaymentSection
+                totalAmount={finalDonationValue}
+                itemSummary={donationLabel}
+                transactionType="donation"
+              />
             </div>
           </div>
         </div>
