@@ -1,4 +1,5 @@
-import { PrismaClient, Role, Category, ListingType } from '@prisma/client';
+import { PrismaClient } from "../src/generated/prisma/client";
+import { Role, Category, ListingType } from "../src/generated/prisma/enums";
 import { PrismaPg } from '@prisma/adapter-pg';
 
 const adapter = new PrismaPg({
